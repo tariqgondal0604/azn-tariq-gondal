@@ -1,0 +1,13 @@
+{
+  "name": "Azn Tariq Gondal",
+  "short_name": "Azn Tariq Gondal",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF3F0",
+  "theme_color": "#0B6B4B",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

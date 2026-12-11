@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Azn Tariq Gondal</title>
+<meta name="claude:search" content="Azn Tariq Gondal is a bilingual Urdu and English multiple-choice quiz game about Pakistan, Islamiat, science and cricket and general knowledge. Pick answers against a 15 second timer, build a streak, and see your score and best score. Works like a trivia or MCQ game on phone and computer.">
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B6B4B">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one centred game card; start -> play -> result screens; Urdu flips the card to RTL */
+:root{
+  --bg:#EEF3F0; --surface:#FFFFFF; --ink:#10241B; --muted:#55695F; --line:#D3DED8;
+  --accent:#0B6B4B; --accent-ink:#FFFFFF; --good:#1B7F3B; --good-bg:#DDF3E4;
+  --bad:#B3261E; --bad-bg:#FBE3E1; --warn:#B26A00;
+  --f-head:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-ur:"Noto Naskh Arabic","Segoe UI",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1612; --surface:#15221B; --ink:#E8F1EC; --muted:#9DB2A7; --line:#27382F;
+  --accent:#3DBE8B; --accent-ink:#05150E; --good:#5ED08A; --good-bg:#14301F;
+  --bad:#FF8A80; --bad-bg:#3A1A18; --warn:#F0B04C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1612; --surface:#15221B; --ink:#E8F1EC; --muted:#9DB2A7; --line:#27382F;
+  --accent:#3DBE8B; --accent-ink:#05150E; --good:#5ED08A; --good-bg:#14301F;
+  --bad:#FF8A80; --bad-bg:#3A1A18; --warn:#F0B04C; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:auto}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+[dir="rtl"]{font-family:var(--f-ur);line-height:1.9}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-family:var(--f-head);font-weight:700;font-size:18px;letter-spacing:.01em}
+[dir="rtl"] .brand{font-family:var(--f-ur)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.lang button{border:0;background:transparent;color:var(--muted);padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.lang button:focus-visible,.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--f-head);margin:0;text-wrap:balance;line-height:1.2}
+[dir="rtl"] h1,[dir="rtl"] h2{font-family:var(--f-ur);line-height:1.6}
+h1{font-size:30px} h2{font-size:22px}
+p{margin:0;color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rule{border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}
+.rule b{display:block;font-family:var(--f-head);font-size:22px;font-variant-numeric:tabular-nums}
+[dir="rtl"] .rule b{font-family:var(--f-ur)}
+.rule span{font-size:13px;color:var(--muted)}
+.btn{border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;font-size:17px;padding:14px 20px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.best{font-size:14px;color:var(--muted);text-align:center}
+.stats{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:100%;transition:width .25s linear}
+.bar i.low{background:var(--warn)}
+.q{font-size:21px;font-weight:600;line-height:1.4;text-wrap:balance}
+[dir="rtl"] .q{font-size:24px;line-height:1.8}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:start;width:100%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:12px;padding:13px 14px;font:inherit;font-size:17px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--muted);font-family:var(--f-body)}
+.opt.good{border-color:var(--good);background:var(--good-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt:disabled{cursor:default}
+.msg{min-height:1.6em;font-weight:600}
+.msg.good{color:var(--good)} .msg.bad{color:var(--bad)}
+.big{font-family:var(--f-head);font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}
+[dir="rtl"] .big{font-family:var(--f-ur)}
+.center{text-align:center;align-items:center}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1 1 140px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="top">
+    <div class="brand" id="brand"></div>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="bUr" type="button">اردو</button>
+      <button id="bEn" type="button">English</button>
+    </div>
+  </div>
+  <main class="card" id="card" aria-live="polite"></main>
+</div>
+
+<script>
+/* ===== QUESTIONS: add or edit here =====
+   Format: [ "English question", "اردو سوال", [ ["English option","اردو آپشن"], x4 ], index of the correct option (0 to 3) ] */
+var Q = [
+ ["What is the capital of Pakistan?","پاکستان کا دارالحکومت کون سا ہے؟",[["Islamabad","اسلام آباد"],["Karachi","کراچی"],["Lahore","لاہور"],["Peshawar","پشاور"]],0],
+ ["Who is the national poet of Pakistan?","پاکستان کے قومی شاعر کون ہیں؟",[["Allama Iqbal","علامہ اقبال"],["Faiz Ahmed Faiz","فیض احمد فیض"],["Mirza Ghalib","مرزا غالب"],["Ahmad Faraz","احمد فراز"]],0],
+ ["Which is the highest mountain in Pakistan?","پاکستان کی سب سے اونچی چوٹی کون سی ہے؟",[["K2","کے ٹو"],["Nanga Parbat","نانگا پربت"],["Tirich Mir","تریچ میر"],["Rakaposhi","راکاپوشی"]],0],
+ ["Which is the longest river of Pakistan?","پاکستان کا سب سے لمبا دریا کون سا ہے؟",[["Indus","دریائے سندھ"],["Jhelum","دریائے جہلم"],["Ravi","دریائے راوی"],["Chenab","دریائے چناب"]],0],
+ ["On which date is Pakistan's Independence Day?","یومِ آزادی پاکستان کس تاریخ کو منایا جاتا ہے؟",[["14 August","14 اگست"],["23 March","23 مارچ"],["6 September","6 ستمبر"],["25 December","25 دسمبر"]],0],
+ ["What is the national animal of Pakistan?","پاکستان کا قومی جانور کون سا ہے؟",[["Markhor","مارخور"],["Snow leopard","برفانی چیتا"],["Lion","شیر"],["Peacock","مور"]],0],
+ ["Which is the largest province of Pakistan by area?","رقبے کے لحاظ سے پاکستان کا سب سے بڑا صوبہ کون سا ہے؟",[["Balochistan","بلوچستان"],["Punjab","پنجاب"],["Sindh","سندھ"],["Khyber Pakhtunkhwa","خیبر پختونخوا"]],0],
+ ["In which city is the Badshahi Mosque?","بادشاہی مسجد کس شہر میں ہے؟",[["Lahore","لاہور"],["Multan","ملتان"],["Karachi","کراچی"],["Faisalabad","فیصل آباد"]],0],
+ ["In which province is the ancient city of Mohenjo-daro?","قدیم شہر موہنجو داڑو کس صوبے میں ہے؟",[["Sindh","سندھ"],["Punjab","پنجاب"],["Balochistan","بلوچستان"],["Khyber Pakhtunkhwa","خیبر پختونخوا"]],0],
+ ["In which city is the Faisal Mosque?","فیصل مسجد کس شہر میں ہے؟",[["Islamabad","اسلام آباد"],["Lahore","لاہور"],["Quetta","کوئٹہ"],["Hyderabad","حیدرآباد"]],0],
+ ["What is the national sport of Pakistan?","پاکستان کا قومی کھیل کون سا ہے؟",[["Hockey","ہاکی"],["Cricket","کرکٹ"],["Kabaddi","کبڈی"],["Squash","اسکواش"]],0],
+ ["In which year was the Lahore Resolution passed?","قراردادِ لاہور کس سال منظور ہوئی؟",[["1940","1940"],["1947","1947"],["1930","1930"],["1956","1956"]],0],
+ ["How many provinces does Pakistan have?","پاکستان میں کتنے صوبے ہیں؟",[["4","4"],["3","3"],["5","5"],["6","6"]],0],
+ ["Which is the most populous city of Pakistan?","پاکستان کا سب سے زیادہ آبادی والا شہر کون سا ہے؟",[["Karachi","کراچی"],["Lahore","لاہور"],["Islamabad","اسلام آباد"],["Faisalabad","فیصل آباد"]],0],
+ ["In which province is Gwadar Port?","گوادر بندرگاہ کس صوبے میں ہے؟",[["Balochistan","بلوچستان"],["Sindh","سندھ"],["Punjab","پنجاب"],["Khyber Pakhtunkhwa","خیبر پختونخوا"]],0],
+ ["What is the national flower of Pakistan?","پاکستان کا قومی پھول کون سا ہے؟",[["Jasmine","چنبیلی"],["Rose","گلاب"],["Tulip","ٹیولپ"],["Sunflower","سورج مکھی"]],0],
+ ["Which planet is closest to the Sun?","سورج کے سب سے قریب سیارہ کون سا ہے؟",[["Mercury","عطارد"],["Venus","زہرہ"],["Earth","زمین"],["Mars","مریخ"]],0],
+ ["Which is the largest ocean in the world?","دنیا کا سب سے بڑا سمندر کون سا ہے؟",[["Pacific Ocean","بحرالکاہل"],["Atlantic Ocean","بحرِ اوقیانوس"],["Indian Ocean","بحرِ ہند"],["Arctic Ocean","بحرِ منجمد شمالی"]],0],
+ ["What is the chemical formula of water?","پانی کا کیمیائی فارمولا کیا ہے؟",[["H₂O","H₂O"],["CO₂","CO₂"],["O₂","O₂"],["NaCl","NaCl"]],0],
+ ["Which is the national fruit of Pakistan?","پاکستان کا قومی پھل کون سا ہے؟",[["Mango","آم"],["Apple","سیب"],["Banana","کیلا"],["Orange","مالٹا"]],0],
+ ["Who was the first Prime Minister of Pakistan?","پاکستان کے پہلے وزیرِ اعظم کون تھے؟",[["Liaquat Ali Khan","لیاقت علی خان"],["Muhammad Ali Bogra","محمد علی بوگرہ"],["Zulfikar Ali Bhutto","ذوالفقار علی بھٹو"],["Nawaz Sharif","نواز شریف"]],0],
+ ["What is the currency of Pakistan?","پاکستان کی کرنسی کیا ہے؟",[["Pakistani Rupee","پاکستانی روپیہ"],["Dollar","ڈالر"],["Taka","ٹکا"],["Riyal","ریال"]],0],
+ ["What is the capital of Sindh?","صوبہ سندھ کا دارالحکومت کون سا ہے؟",[["Karachi","کراچی"],["Hyderabad","حیدرآباد"],["Sukkur","سکھر"],["Larkana","لاڑکانہ"]],0],
+ ["What is the capital of Khyber Pakhtunkhwa?","خیبر پختونخوا کا دارالحکومت کون سا ہے؟",[["Peshawar","پشاور"],["Abbottabad","ایبٹ آباد"],["Swat","سوات"],["Mardan","مردان"]],0],
+ ["What is the capital of Balochistan?","بلوچستان کا دارالحکومت کون سا ہے؟",[["Quetta","کوئٹہ"],["Gwadar","گوادر"],["Turbat","تربت"],["Khuzdar","خضدار"]],0],
+ ["23 March is celebrated as which day in Pakistan?","23 مارچ کو پاکستان میں کون سا دن منایا جاتا ہے؟",[["Pakistan Day","یومِ پاکستان"],["Independence Day","یومِ آزادی"],["Defence Day","یومِ دفاع"],["Kashmir Day","یومِ کشمیر"]],0],
+ ["In which city is the Mazar-e-Quaid (tomb of Quaid-e-Azam)?","مزارِ قائد کس شہر میں ہے؟",[["Karachi","کراچی"],["Lahore","لاہور"],["Islamabad","اسلام آباد"],["Ziarat","زیارت"]],0],
+ ["In which city is Minar-e-Pakistan?","مینارِ پاکستان کس شہر میں ہے؟",[["Lahore","لاہور"],["Karachi","کراچی"],["Islamabad","اسلام آباد"],["Multan","ملتان"]],0],
+ ["What is the national bird of Pakistan?","پاکستان کا قومی پرندہ کون سا ہے؟",[["Chukar","چکور"],["Sparrow","چڑیا"],["Peacock","مور"],["Parrot","طوطا"]],0],
+ ["What is the national tree of Pakistan?","پاکستان کا قومی درخت کون سا ہے؟",[["Deodar","دیودار"],["Neem","نیم"],["Banyan","برگد"],["Mango","آم"]],0],
+ ["How many pillars of Islam are there?","اسلام کے کتنے ارکان ہیں؟",[["5","5"],["4","4"],["6","6"],["7","7"]],0],
+ ["The first revelation to the Holy Prophet ﷺ was from which Surah?","نبی کریم ﷺ پر پہلی وحی کس سورت کی آیات تھیں؟",[["Surah Al-Alaq","سورۃ العلق"],["Surah Al-Fatiha","سورۃ الفاتحہ"],["Surah Al-Baqarah","سورۃ البقرہ"],["Surah Yasin","سورۃ یٰس"]],0],
+ ["In which city was the Holy Prophet ﷺ born?","نبی کریم ﷺ کی ولادت کس شہر میں ہوئی؟",[["Makkah","مکہ مکرمہ"],["Madinah","مدینہ منورہ"],["Taif","طائف"],["Jerusalem","بیت المقدس"]],0],
+ ["How many Surahs are there in the Holy Quran?","قرآنِ پاک میں کل کتنی سورتیں ہیں؟",[["114","114"],["100","100"],["120","120"],["99","99"]],0],
+ ["In which month do Muslims fast?","مسلمان کس مہینے میں روزے رکھتے ہیں؟",[["Ramadan","رمضان"],["Shawwal","شوال"],["Muharram","محرم"],["Rajab","رجب"]],0],
+ ["Who was the first Caliph of Islam?","اسلام کے پہلے خلیفہ کون تھے؟",[["Hazrat Abu Bakr (RA)","حضرت ابوبکر صدیق رضی اللہ عنہ"],["Hazrat Umar (RA)","حضرت عمر رضی اللہ عنہ"],["Hazrat Usman (RA)","حضرت عثمان رضی اللہ عنہ"],["Hazrat Ali (RA)","حضرت علی رضی اللہ عنہ"]],0],
+ ["Muslims face which direction in prayer?","مسلمان نماز میں کس طرف رخ کرتے ہیں؟",[["The Kaaba in Makkah","کعبہ (مکہ مکرمہ)"],["Masjid-e-Nabawi","مسجدِ نبوی"],["Masjid Al-Aqsa","مسجدِ اقصیٰ"],["Masjid Quba","مسجدِ قبا"]],0],
+ ["Which is the longest Surah of the Quran?","قرآنِ پاک کی سب سے لمبی سورت کون سی ہے؟",[["Surah Al-Baqarah","سورۃ البقرہ"],["Surah Al-Imran","سورۃ آلِ عمران"],["Surah An-Nisa","سورۃ النساء"],["Surah Al-Maidah","سورۃ المائدہ"]],0],
+ ["How many daily prayers (Salah) are obligatory?","روزانہ فرض نمازیں کتنی ہیں؟",[["5","5"],["3","3"],["4","4"],["6","6"]],0],
+ ["Eid-ul-Fitr is celebrated at the end of which month?","عیدالفطر کس مہینے کے اختتام پر منائی جاتی ہے؟",[["Ramadan","رمضان"],["Zil-Hajj","ذوالحجہ"],["Muharram","محرم"],["Shaban","شعبان"]],0],
+ ["Which gas do humans breathe in to live?","انسان زندہ رہنے کے لیے کون سی گیس سانس میں لیتے ہیں؟",[["Oxygen","آکسیجن"],["Carbon dioxide","کاربن ڈائی آکسائیڈ"],["Nitrogen","نائٹروجن"],["Hydrogen","ہائیڈروجن"]],0],
+ ["How many planets are there in our Solar System?","ہمارے نظامِ شمسی میں کتنے سیارے ہیں؟",[["8","8"],["9","9"],["7","7"],["10","10"]],0],
+ ["Which is the hardest natural substance?","سب سے سخت قدرتی چیز کون سی ہے؟",[["Diamond","ہیرا"],["Gold","سونا"],["Iron","لوہا"],["Quartz","کوارٹز"]],0],
+ ["Who discovered the law of gravity?","قانونِ کششِ ثقل کس نے دریافت کیا؟",[["Isaac Newton","آئزک نیوٹن"],["Albert Einstein","البرٹ آئن سٹائن"],["Galileo","گیلیلیو"],["Thomas Edison","تھامس ایڈیسن"]],0],
+ ["How many bones are there in an adult human body?","بالغ انسان کے جسم میں کتنی ہڈیاں ہوتی ہیں؟",[["206","206"],["201","201"],["212","212"],["300","300"]],0],
+ ["Which part of the cell is called its powerhouse?","خلیے کا کون سا حصہ اس کا پاور ہاؤس کہلاتا ہے؟",[["Mitochondria","مائٹوکونڈریا"],["Nucleus","مرکزہ"],["Ribosome","رائبوسوم"],["Chloroplast","کلوروپلاسٹ"]],0],
+ ["Which organ pumps blood around the body?","کون سا عضو جسم میں خون پمپ کرتا ہے؟",[["Heart","دل"],["Lungs","پھیپھڑے"],["Liver","جگر"],["Kidney","گردہ"]],0],
+ ["At what temperature does water boil at sea level?","سطحِ سمندر پر پانی کس درجۂ حرارت پر ابلتا ہے؟",[["100°C","100°C"],["90°C","90°C"],["110°C","110°C"],["120°C","120°C"]],0],
+ ["Which planet is known as the Red Planet?","کون سا سیارہ سرخ سیارہ کہلاتا ہے؟",[["Mars","مریخ"],["Venus","زہرہ"],["Jupiter","مشتری"],["Saturn","زحل"]],0],
+ ["Which vitamin does the body make from sunlight?","جسم دھوپ سے کون سا وٹامن بناتا ہے؟",[["Vitamin D","وٹامن ڈی"],["Vitamin A","وٹامن اے"],["Vitamin C","وٹامن سی"],["Vitamin K","وٹامن کے"]],0],
+ ["In which year did Pakistan win the Cricket World Cup?","پاکستان نے کرکٹ ورلڈ کپ کس سال جیتا؟",[["1992","1992"],["1996","1996"],["1987","1987"],["2011","2011"]],0],
+ ["Who captained Pakistan in the 1992 World Cup win?","1992 کا ورلڈ کپ جیتنے والی ٹیم کے کپتان کون تھے؟",[["Imran Khan","عمران خان"],["Wasim Akram","وسیم اکرم"],["Javed Miandad","جاوید میانداد"],["Inzamam-ul-Haq","انضمام الحق"]],0],
+ ["In which year did Pakistan win the T20 World Cup?","پاکستان نے ٹی ٹوئنٹی ورلڈ کپ کس سال جیتا؟",[["2009","2009"],["2007","2007"],["2012","2012"],["2016","2016"]],0],
+ ["How many players of one team are on the field in cricket?","کرکٹ میں ایک ٹیم کے کتنے کھلاڑی میدان میں ہوتے ہیں؟",[["11","11"],["9","9"],["12","12"],["10","10"]],0],
+ ["How many balls are there in one over?","ایک اوور میں کتنی گیندیں ہوتی ہیں؟",[["6","6"],["5","5"],["8","8"],["4","4"]],0],
+ ["How many Olympic gold medals has Pakistan won in hockey?","پاکستان نے ہاکی میں اولمپک کے کتنے طلائی تمغے جیتے ہیں؟",[["3","3"],["2","2"],["4","4"],["1","1"]],0],
+ ["Which sport is played at Wimbledon?","ومبلڈن میں کون سا کھیل کھیلا جاتا ہے؟",[["Tennis","ٹینس"],["Cricket","کرکٹ"],["Golf","گولف"],["Football","فٹبال"]],0],
+ ["Which Pakistani bowler is famous for the fastest recorded delivery?","تیز ترین گیند کے ریکارڈ کے لیے مشہور پاکستانی بولر کون ہے؟",[["Shoaib Akhtar","شعیب اختر"],["Wasim Akram","وسیم اکرم"],["Waqar Younis","وقار یونس"],["Mohammad Amir","محمد عامر"]],0],
+ ["Which Pakistani squash legend won the British Open 10 times in a row?","کس پاکستانی اسکواش لیجنڈ نے برٹش اوپن مسلسل 10 بار جیتا؟",[["Jahangir Khan","جہانگیر خان"],["Jansher Khan","جانشیر خان"],["Hashim Khan","ہاشم خان"],["Roshan Khan","روشن خان"]],0],
+ ["Arshad Nadeem won Pakistan's gold medal at the 2024 Olympics in which event?","ارشد ندیم نے 2024 اولمپکس میں کس مقابلے میں گولڈ میڈل جیتا؟",[["Javelin throw","جیولن تھرو (نیزہ بازی)"],["Hockey","ہاکی"],["Wrestling","کشتی"],["Boxing","باکسنگ"]],0],
+ ["Which is the largest continent?","دنیا کا سب سے بڑا براعظم کون سا ہے؟",[["Asia","ایشیا"],["Africa","افریقہ"],["Europe","یورپ"],["Australia","آسٹریلیا"]],0],
+ ["Which is the smallest continent?","دنیا کا سب سے چھوٹا براعظم کون سا ہے؟",[["Australia","آسٹریلیا"],["Europe","یورپ"],["Antarctica","انٹارکٹیکا"],["Africa","افریقہ"]],0],
+ ["How many continents are there in the world?","دنیا میں کل کتنے براعظم ہیں؟",[["7","7"],["5","5"],["6","6"],["8","8"]],0],
+ ["What is the capital of Saudi Arabia?","سعودی عرب کا دارالحکومت کون سا ہے؟",[["Riyadh","ریاض"],["Jeddah","جدہ"],["Makkah","مکہ"],["Dammam","دمام"]],0],
+ ["What is the capital of China?","چین کا دارالحکومت کون سا ہے؟",[["Beijing","بیجنگ"],["Shanghai","شنگھائی"],["Hong Kong","ہانگ کانگ"],["Tokyo","ٹوکیو"]],0],
+ ["What is the capital of India?","بھارت کا دارالحکومت کون سا ہے؟",[["New Delhi","نئی دہلی"],["Mumbai","ممبئی"],["Kolkata","کولکتہ"],["Chennai","چنئی"]],0],
+ ["What is the capital of Turkey?","ترکی کا دارالحکومت کون سا ہے؟",[["Ankara","انقرہ"],["Istanbul","استنبول"],["Izmir","ازمیر"],["Bursa","بورسا"]],0],
+ ["What is the capital of the United Kingdom?","برطانیہ کا دارالحکومت کون سا ہے؟",[["London","لندن"],["Manchester","مانچسٹر"],["Paris","پیرس"],["Dublin","ڈبلن"]],0],
+ ["What is the capital of the USA?","امریکا کا دارالحکومت کون سا ہے؟",[["Washington D.C.","واشنگٹن ڈی سی"],["New York","نیویارک"],["Los Angeles","لاس اینجلس"],["Chicago","شکاگو"]],0],
+ ["What is the capital of Japan?","جاپان کا دارالحکومت کون سا ہے؟",[["Tokyo","ٹوکیو"],["Kyoto","کیوٹو"],["Osaka","اوساکا"],["Seoul","سیول"]],0],
+ ["What is the capital of Afghanistan?","افغانستان کا دارالحکومت کون سا ہے؟",[["Kabul","کابل"],["Kandahar","قندھار"],["Herat","ہرات"],["Mazar-i-Sharif","مزارِ شریف"]],0],
+ ["Which river flows through Egypt?","مصر میں کون سا دریا بہتا ہے؟",[["Nile","نیل"],["Indus","سندھ"],["Amazon","ایمیزون"],["Ganges","گنگا"]],0],
+ ["Which is the largest country in the world by area?","رقبے کے لحاظ سے دنیا کا سب سے بڑا ملک کون سا ہے؟",[["Russia","روس"],["China","چین"],["USA","امریکا"],["Canada","کینیڈا"]],0],
+ ["Which is the largest hot desert in the world?","دنیا کا سب سے بڑا گرم صحرا کون سا ہے؟",[["Sahara","صحارا"],["Gobi","گوبی"],["Thar","تھر"],["Cholistan","چولستان"]],0],
+ ["Which is the tallest mountain in the world?","دنیا کی سب سے اونچی چوٹی کون سی ہے؟",[["Mount Everest","ماؤنٹ ایورسٹ"],["K2","کے ٹو"],["Kangchenjunga","کنچن جنگا"],["Makalu","مکالو"]],0],
+ ["In which country is the Great Wall located?","دیوارِ چین کس ملک میں ہے؟",[["China","چین"],["Japan","جاپان"],["India","بھارت"],["Egypt","مصر"]],0],
+ ["In which country are the famous Pyramids?","مشہور اہرام کس ملک میں ہیں؟",[["Egypt","مصر"],["Iraq","عراق"],["Iran","ایران"],["Turkey","ترکی"]],0],
+ ["In which city is the Eiffel Tower?","ایفل ٹاور کس شہر میں ہے؟",[["Paris","پیرس"],["London","لندن"],["Rome","روم"],["Berlin","برلن"]],0],
+ ["In which country is the Taj Mahal?","تاج محل کس ملک میں ہے؟",[["India","بھارت"],["Pakistan","پاکستان"],["Bangladesh","بنگلہ دیش"],["Nepal","نیپال"]],0],
+ ["Which country lies to the east of Pakistan?","پاکستان کے مشرق میں کون سا ملک ہے؟",[["India","بھارت"],["Iran","ایران"],["Afghanistan","افغانستان"],["Oman","عمان"]],0],
+ ["Which sea lies to the south of Pakistan?","پاکستان کے جنوب میں کون سا سمندر ہے؟",[["Arabian Sea","بحیرۂ عرب"],["Red Sea","بحیرۂ احمر"],["Black Sea","بحیرۂ اسود"],["Dead Sea","بحیرۂ مردار"]],0],
+ ["Who is called the king of the jungle?","جنگل کا بادشاہ کسے کہا جاتا ہے؟",[["Lion","شیر"],["Elephant","ہاتھی"],["Bear","ریچھ"],["Wolf","بھیڑیا"]],0],
+ ["Which is the largest animal on land?","خشکی کا سب سے بڑا جانور کون سا ہے؟",[["Elephant","ہاتھی"],["Giraffe","زرافہ"],["Rhinoceros","گینڈا"],["Hippopotamus","دریائی گھوڑا"]],0],
+ ["Which is the tallest animal?","سب سے لمبا جانور کون سا ہے؟",[["Giraffe","زرافہ"],["Elephant","ہاتھی"],["Camel","اونٹ"],["Horse","گھوڑا"]],0],
+ ["Which animal is called the ship of the desert?","صحرا کا جہاز کس جانور کو کہتے ہیں؟",[["Camel","اونٹ"],["Horse","گھوڑا"],["Donkey","گدھا"],["Goat","بکری"]],0],
+ ["Which is the fastest land animal?","خشکی کا سب سے تیز جانور کون سا ہے؟",[["Cheetah","چیتا"],["Lion","شیر"],["Horse","گھوڑا"],["Deer","ہرن"]],0],
+ ["Which animal gives us wool?","اون کون سا جانور دیتا ہے؟",[["Sheep","بھیڑ"],["Hen","مرغی"],["Dog","کتا"],["Cat","بلی"]],0],
+ ["Which of these birds cannot fly?","ان میں سے کون سا پرندہ اڑ نہیں سکتا؟",[["Ostrich","شتر مرغ"],["Eagle","عقاب"],["Crow","کوا"],["Pigeon","کبوتر"]],0],
+ ["How many legs does a spider have?","مکڑی کی کتنی ٹانگیں ہوتی ہیں؟",[["8","8"],["6","6"],["4","4"],["10","10"]],0],
+ ["Which is the largest animal in the world?","دنیا کا سب سے بڑا جانور کون سا ہے؟",[["Blue whale","نیلی وہیل"],["Elephant","ہاتھی"],["Shark","شارک"],["Giraffe","زرافہ"]],0],
+ ["Who makes honey?","شہد کون بناتا ہے؟",[["Bees","شہد کی مکھیاں"],["Ants","چیونٹیاں"],["Butterflies","تتلیاں"],["Flies","مکھیاں"]],0],
+ ["Which animal lays eggs?","کون سا جانور انڈے دیتا ہے؟",[["Hen","مرغی"],["Cow","گائے"],["Goat","بکری"],["Cat","بلی"]],0],
+ ["What is a baby cat called?","بلی کے بچے کو کیا کہتے ہیں؟",[["Kitten","بلونگڑا"],["Puppy","پِلّا"],["Calf","بچھڑا"],["Lamb","میمنا"]],0],
+ ["Which of these is a mammal?","ان میں سے کون سا ممالیہ ہے؟",[["Whale","وہیل"],["Shark","شارک"],["Frog","مینڈک"],["Eagle","عقاب"]],0],
+ ["Which organ helps us to see?","دیکھنے میں کون سا عضو مدد کرتا ہے؟",[["Eyes","آنکھیں"],["Ears","کان"],["Nose","ناک"],["Tongue","زبان"]],0],
+ ["How many teeth does an adult human normally have?","بالغ انسان کے عام طور پر کتنے دانت ہوتے ہیں؟",[["32","32"],["28","28"],["30","30"],["36","36"]],0],
+ ["Which is the largest organ of the human body?","انسانی جسم کا سب سے بڑا عضو کون سا ہے؟",[["Skin","جلد"],["Heart","دل"],["Liver","جگر"],["Brain","دماغ"]],0],
+ ["Which organ do we use for breathing?","سانس لینے کے لیے ہم کون سا عضو استعمال کرتے ہیں؟",[["Lungs","پھیپھڑے"],["Heart","دل"],["Stomach","معدہ"],["Liver","جگر"]],0],
+ ["How many senses do humans traditionally have?","انسان کی روایتی حواس کتنی ہیں؟",[["5","5"],["4","4"],["6","6"],["3","3"]],0],
+ ["Which organ controls the whole body?","پورے جسم کو کون سا عضو کنٹرول کرتا ہے؟",[["Brain","دماغ"],["Heart","دل"],["Kidney","گردہ"],["Lungs","پھیپھڑے"]],0],
+ ["Which blood cells carry oxygen?","آکسیجن کون سے خون کے خلیات لے جاتے ہیں؟",[["Red blood cells","سرخ خلیات"],["White blood cells","سفید خلیات"],["Platelets","پلیٹ لیٹس"],["Plasma","پلازما"]],0],
+ ["Which vitamin is found in oranges and lemons?","مالٹے اور لیموں میں کون سا وٹامن ہوتا ہے؟",[["Vitamin C","وٹامن سی"],["Vitamin D","وٹامن ڈی"],["Vitamin K","وٹامن کے"],["Vitamin B12","وٹامن بی 12"]],0],
+ ["How many fingers are there on two hands?","دونوں ہاتھوں میں کل کتنی انگلیاں ہوتی ہیں؟",[["10","10"],["8","8"],["12","12"],["5","5"]],0],
+ ["Which organ filters the blood to make urine?","خون صاف کر کے پیشاب کون سا عضو بناتا ہے؟",[["Kidney","گردہ"],["Heart","دل"],["Liver","جگر"],["Stomach","معدہ"]],0],
+ ["What is the normal body temperature of a human?","انسان کے جسم کا عام درجۂ حرارت کتنا ہوتا ہے؟",[["37°C","37°C"],["30°C","30°C"],["45°C","45°C"],["50°C","50°C"]],0],
+ ["Which sense do we use with the nose?","ناک سے ہم کون سی حس استعمال کرتے ہیں؟",[["Smell","سونگھنا"],["Taste","چکھنا"],["Hearing","سننا"],["Sight","دیکھنا"]],0],
+ ["Which planet do we live on?","ہم کس سیارے پر رہتے ہیں؟",[["Earth","زمین"],["Mars","مریخ"],["Venus","زہرہ"],["Jupiter","مشتری"]],0],
+ ["Which is the biggest planet in the Solar System?","نظامِ شمسی کا سب سے بڑا سیارہ کون سا ہے؟",[["Jupiter","مشتری"],["Saturn","زحل"],["Earth","زمین"],["Neptune","نیپچون"]],0],
+ ["Which star is at the centre of our Solar System?","ہمارے نظامِ شمسی کے مرکز میں کون سا ستارہ ہے؟",[["Sun","سورج"],["Moon","چاند"],["Polaris","قطبی ستارہ"],["Sirius","شعریٰ"]],0],
+ ["Which natural satellite goes around the Earth?","زمین کے گرد کون سا قدرتی سیارچہ گھومتا ہے؟",[["Moon","چاند"],["Mars","مریخ"],["Sun","سورج"],["Venus","زہرہ"]],0],
+ ["What do plants need to make their food?","پودے اپنی غذا بنانے کے لیے کس چیز کے محتاج ہیں؟",[["Sunlight","سورج کی روشنی"],["Moonlight","چاند کی روشنی"],["Electricity","بجلی"],["Wind","ہوا"]],0],
+ ["Which gas do plants take in from the air?","پودے ہوا سے کون سی گیس لیتے ہیں؟",[["Carbon dioxide","کاربن ڈائی آکسائیڈ"],["Oxygen","آکسیجن"],["Helium","ہیلیم"],["Neon","نیون"]],0],
+ ["At what temperature does water freeze?","پانی کس درجۂ حرارت پر جم جاتا ہے؟",[["0°C","0°C"],["10°C","10°C"],["100°C","100°C"],["-10°C","-10°C"]],0],
+ ["How many colours are there in a rainbow?","قوسِ قزح میں کتنے رنگ ہوتے ہیں؟",[["7","7"],["5","5"],["6","6"],["8","8"]],0],
+ ["Which metal is liquid at room temperature?","کون سی دھات عام درجۂ حرارت پر مائع ہوتی ہے؟",[["Mercury","پارہ"],["Iron","لوہا"],["Gold","سونا"],["Copper","تانبا"]],0],
+ ["Which travels fastest?","ان میں سب سے تیز کون سفر کرتا ہے؟",[["Light","روشنی"],["Sound","آواز"],["Wind","ہوا"],["Car","کار"]],0],
+ ["The Earth goes around which star?","زمین کس کے گرد گھومتی ہے؟",[["Sun","سورج"],["Moon","چاند"],["Mars","مریخ"],["Jupiter","مشتری"]],0],
+ ["How many days are there in a leap year?","لیپ کے سال میں کتنے دن ہوتے ہیں؟",[["366","366"],["365","365"],["364","364"],["367","367"]],0],
+ ["What is the chemical symbol of gold?","سونے کی کیمیائی علامت کیا ہے؟",[["Au","Au"],["Ag","Ag"],["Fe","Fe"],["Cu","Cu"]],0],
+ ["Which gas is found most in the air?","ہوا میں سب سے زیادہ کون سی گیس ہوتی ہے؟",[["Nitrogen","نائٹروجن"],["Oxygen","آکسیجن"],["Carbon dioxide","کاربن ڈائی آکسائیڈ"],["Hydrogen","ہائیڈروجن"]],0],
+ ["What is 5 + 7?","5 + 7 کتنے ہوتے ہیں؟",[["12","12"],["11","11"],["13","13"],["10","10"]],0],
+ ["What is 9 × 9?","9 × 9 کتنے ہوتے ہیں؟",[["81","81"],["72","72"],["90","90"],["99","99"]],0],
+ ["What is 100 ÷ 4?","100 ÷ 4 کتنے ہوتے ہیں؟",[["25","25"],["20","20"],["40","40"],["50","50"]],0],
+ ["How many days are there in a week?","ہفتے میں کتنے دن ہوتے ہیں؟",[["7","7"],["5","5"],["6","6"],["8","8"]],0],
+ ["How many months are there in a year?","سال میں کتنے مہینے ہوتے ہیں؟",[["12","12"],["10","10"],["11","11"],["13","13"]],0],
+ ["How many minutes are there in an hour?","ایک گھنٹے میں کتنے منٹ ہوتے ہیں؟",[["60","60"],["50","50"],["100","100"],["30","30"]],0],
+ ["How many hours are there in a day?","ایک دن میں کتنے گھنٹے ہوتے ہیں؟",[["24","24"],["12","12"],["20","20"],["48","48"]],0],
+ ["How many seconds are there in a minute?","ایک منٹ میں کتنے سیکنڈ ہوتے ہیں؟",[["60","60"],["100","100"],["30","30"],["24","24"]],0],
+ ["How many sides does a triangle have?","مثلث کے کتنے اطراف ہوتے ہیں؟",[["3","3"],["4","4"],["5","5"],["6","6"]],0],
+ ["How many sides does a hexagon have?","مسدس کے کتنے اطراف ہوتے ہیں؟",[["6","6"],["5","5"],["7","7"],["8","8"]],0],
+ ["What is the square root of 64?","64 کا جذر المربع کیا ہے؟",[["8","8"],["6","6"],["7","7"],["9","9"]],0],
+ ["What is half of 50?","50 کا آدھا کتنا ہوتا ہے؟",[["25","25"],["20","20"],["30","30"],["15","15"]],0],
+ ["Which of these is the smallest prime number?","سب سے چھوٹا مفرد عدد کون سا ہے؟",[["2","2"],["1","1"],["3","3"],["0","0"]],0],
+ ["How many days are there in February in a normal year?","عام سال میں فروری کے کتنے دن ہوتے ہیں؟",[["28","28"],["29","29"],["30","30"],["31","31"]],0],
+ ["Which month has 31 days?","کس مہینے میں 31 دن ہوتے ہیں؟",[["January","جنوری"],["April","اپریل"],["June","جون"],["September","ستمبر"]],0],
+ ["What are the colours of the Pakistani flag?","پاکستان کے جھنڈے کے رنگ کون سے ہیں؟",[["Green and white","سبز اور سفید"],["Red and white","سرخ اور سفید"],["Green and yellow","سبز اور پیلا"],["Blue and white","نیلا اور سفید"]],0],
+ ["Red and yellow paint mixed together make which colour?","سرخ اور پیلا رنگ ملانے سے کون سا رنگ بنتا ہے؟",[["Orange","نارنجی"],["Green","سبز"],["Purple","جامنی"],["Brown","بھورا"]],0],
+ ["Blue and yellow paint mixed together make which colour?","نیلا اور پیلا رنگ ملانے سے کون سا رنگ بنتا ہے؟",[["Green","سبز"],["Orange","نارنجی"],["Purple","جامنی"],["Pink","گلابی"]],0],
+ ["How many zeros are there in one thousand?","ایک ہزار میں کتنے صفر ہوتے ہیں؟",[["3","3"],["2","2"],["4","4"],["5","5"]],0],
+ ["Who wrote the national anthem of Pakistan?","پاکستان کا قومی ترانہ کس نے لکھا؟",[["Hafeez Jalandhari","حفیظ جالندھری"],["Allama Iqbal","علامہ اقبال"],["Faiz Ahmed Faiz","فیض احمد فیض"],["Ahmad Faraz","احمد فراز"]],0],
+ ["On which date was Quaid-e-Azam born?","قائدِاعظم کی تاریخِ پیدائش کیا ہے؟",[["25 December","25 دسمبر"],["14 August","14 اگست"],["23 March","23 مارچ"],["9 November","9 نومبر"]],0],
+ ["In which city was Allama Iqbal born?","علامہ اقبال کس شہر میں پیدا ہوئے؟",[["Sialkot","سیالکوٹ"],["Lahore","لاہور"],["Karachi","کراچی"],["Multan","ملتان"]],0],
+ ["In which city was Quaid-e-Azam born?","قائدِاعظم کس شہر میں پیدا ہوئے؟",[["Karachi","کراچی"],["Lahore","لاہور"],["Delhi","دہلی"],["Islamabad","اسلام آباد"]],0],
+ ["What is the national language of Pakistan?","پاکستان کی قومی زبان کون سی ہے؟",[["Urdu","اردو"],["Punjabi","پنجابی"],["Sindhi","سندھی"],["Pashto","پشتو"]],0],
+ ["Which city is known as the City of Lights?","روشنیوں کا شہر کس شہر کو کہا جاتا ہے؟",[["Karachi","کراچی"],["Lahore","لاہور"],["Quetta","کوئٹہ"],["Multan","ملتان"]],0],
+ ["Which city is known as the City of Gardens?","باغات کا شہر کس شہر کو کہا جاتا ہے؟",[["Lahore","لاہور"],["Karachi","کراچی"],["Gwadar","گوادر"],["Sukkur","سکھر"]],0],
+ ["Which city is known as the City of Saints?","اولیاء کا شہر کس شہر کو کہا جاتا ہے؟",[["Multan","ملتان"],["Lahore","لاہور"],["Peshawar","پشاور"],["Quetta","کوئٹہ"]],0],
+ ["Which city is called the Fruit Garden of Pakistan?","پاکستان کا پھلوں کا باغ کس شہر کو کہا جاتا ہے؟",[["Quetta","کوئٹہ"],["Multan","ملتان"],["Swat","سوات"],["Gilgit","گلگت"]],0],
+ ["Which is the largest dam of Pakistan?","پاکستان کا سب سے بڑا ڈیم کون سا ہے؟",[["Tarbela Dam","تربیلا ڈیم"],["Mangla Dam","منگلا ڈیم"],["Warsak Dam","وارسک ڈیم"],["Hub Dam","حب ڈیم"]],0],
+ ["On which river is the Mangla Dam built?","منگلا ڈیم کس دریا پر بنا ہے؟",[["Jhelum","جہلم"],["Indus","سندھ"],["Ravi","راوی"],["Kabul","کابل"]],0],
+ ["Which city is famous for its mangoes?","کون سا شہر اپنے آموں کے لیے مشہور ہے؟",[["Multan","ملتان"],["Gilgit","گلگت"],["Murree","مری"],["Swat","سوات"]],0],
+ ["Swat is often called the ... of Pakistan.","سوات کو اکثر پاکستان کا ... کہا جاتا ہے۔",[["Switzerland","سوئٹزرلینڈ"],["Paris","پیرس"],["Venice","وینس"],["Sahara","صحارا"]],0],
+ ["The Khyber Pass connects Pakistan with which country?","درۂ خیبر پاکستان کو کس ملک سے ملاتا ہے؟",[["Afghanistan","افغانستان"],["India","بھارت"],["Iran","ایران"],["China","چین"]],0],
+ ["The Karakoram Highway connects Pakistan with which country?","شاہراہِ قراقرم پاکستان کو کس ملک سے ملاتی ہے؟",[["China","چین"],["India","بھارت"],["Iran","ایران"],["Turkey","ترکی"]],0],
+ ["Which crop is the main crop of Punjab?","پنجاب کی اہم فصل کون سی ہے؟",[["Wheat","گندم"],["Tea","چائے"],["Coffee","کافی"],["Rubber","ربڑ"]],0],
+ ["Which crop is called the white gold of Pakistan?","پاکستان کا سفید سونا کس فصل کو کہا جاتا ہے؟",[["Cotton","کپاس"],["Sugarcane","گنا"],["Rice","چاول"],["Wheat","گندم"]],0],
+ ["Who was the first Governor-General of Pakistan?","پاکستان کے پہلے گورنر جنرل کون تھے؟",[["Quaid-e-Azam","قائدِاعظم"],["Liaquat Ali Khan","لیاقت علی خان"],["Iskander Mirza","اسکندر مرزا"],["Ayub Khan","ایوب خان"]],0],
+ ["What does the crescent on Pakistan's flag stand for?","پاکستان کے جھنڈے میں چاند کس چیز کی علامت ہے؟",[["Progress","ترقی"],["Peace","امن"],["Unity","اتحاد"],["Freedom","آزادی"]],0],
+ ["What does the white stripe on Pakistan's flag represent?","پاکستان کے جھنڈے کی سفید پٹی کس کی نمائندگی کرتی ہے؟",[["Minorities","اقلیتیں"],["Muslims","مسلمان"],["Peace","امن"],["Rivers","دریا"]],0],
+ ["Who is the last Prophet of Islam?","اسلام کے آخری نبی کون ہیں؟",[["Hazrat Muhammad ﷺ","حضرت محمد ﷺ"],["Hazrat Isa (AS)","حضرت عیسیٰ علیہ السلام"],["Hazrat Musa (AS)","حضرت موسیٰ علیہ السلام"],["Hazrat Ibrahim (AS)","حضرت ابراہیم علیہ السلام"]],0],
+ ["Which holy book was revealed to Prophet Muhammad ﷺ?","نبی کریم ﷺ پر کون سی کتاب نازل ہوئی؟",[["Quran","قرآنِ پاک"],["Torah","تورات"],["Injil","انجیل"],["Zabur","زبور"]],0],
+ ["In which city is the Kaaba?","کعبہ کس شہر میں ہے؟",[["Makkah","مکہ مکرمہ"],["Madinah","مدینہ منورہ"],["Jeddah","جدہ"],["Riyadh","ریاض"]],0],
+ ["In which Islamic month is Hajj performed?","حج کس اسلامی مہینے میں ادا کیا جاتا ہے؟",[["Zil-Hajj","ذوالحجہ"],["Ramadan","رمضان"],["Rajab","رجب"],["Safar","صفر"]],0],
+ ["Which Eid is celebrated after Hajj season on 10 Zil-Hajj?","10 ذوالحجہ کو کون سی عید منائی جاتی ہے؟",[["Eid-ul-Adha","عیدالاضحیٰ"],["Eid-ul-Fitr","عیدالفطر"],["Eid Milad-un-Nabi","عید میلادالنبی"],["Shab-e-Barat","شبِ برات"]],0],
+ ["Which Surah is called the heart of the Quran?","قرآنِ پاک کا دل کس سورت کو کہا جاتا ہے؟",[["Surah Yasin","سورۃ یٰس"],["Surah Ar-Rahman","سورۃ الرحمٰن"],["Surah Al-Ikhlas","سورۃ الاخلاص"],["Surah Al-Kawthar","سورۃ الکوثر"]],0],
+ ["Which is the shortest Surah of the Quran?","قرآنِ پاک کی سب سے چھوٹی سورت کون سی ہے؟",[["Surah Al-Kawthar","سورۃ الکوثر"],["Surah Al-Ikhlas","سورۃ الاخلاص"],["Surah An-Nas","سورۃ الناس"],["Surah Al-Asr","سورۃ العصر"]],0],
+ ["Which is the first month of the Islamic calendar?","اسلامی کیلنڈر کا پہلا مہینہ کون سا ہے؟",[["Muharram","محرم"],["Ramadan","رمضان"],["Rajab","رجب"],["Safar","صفر"]],0],
+ ["Which Prophet built the Kaaba with his son?","کعبہ کی تعمیر کس نبی نے اپنے بیٹے کے ساتھ کی؟",[["Hazrat Ibrahim (AS)","حضرت ابراہیم علیہ السلام"],["Hazrat Nuh (AS)","حضرت نوح علیہ السلام"],["Hazrat Musa (AS)","حضرت موسیٰ علیہ السلام"],["Hazrat Yusuf (AS)","حضرت یوسف علیہ السلام"]],0],
+ ["In which city is Masjid-e-Nabawi?","مسجدِ نبوی کس شہر میں ہے؟",[["Madinah","مدینہ منورہ"],["Makkah","مکہ مکرمہ"],["Jerusalem","بیت المقدس"],["Taif","طائف"]],0],
+ ["Which Prophet was swallowed by a fish?","کس نبی کو مچھلی نے نگل لیا تھا؟",[["Hazrat Yunus (AS)","حضرت یونس علیہ السلام"],["Hazrat Ayub (AS)","حضرت ایوب علیہ السلام"],["Hazrat Yusuf (AS)","حضرت یوسف علیہ السلام"],["Hazrat Musa (AS)","حضرت موسیٰ علیہ السلام"]],0],
+ ["How many players are there in a football team on the field?","فٹبال کی ٹیم کے میدان میں کتنے کھلاڑی ہوتے ہیں؟",[["11","11"],["9","9"],["10","10"],["12","12"]],0],
+ ["Which sport uses a shuttlecock?","شٹل کاک کس کھیل میں استعمال ہوتی ہے؟",[["Badminton","بیڈمنٹن"],["Tennis","ٹینس"],["Hockey","ہاکی"],["Cricket","کرکٹ"]],0],
+ ["How often are the Olympic Games held (in years)?","اولمپک کھیل کتنے سال بعد ہوتے ہیں؟",[["4","4"],["2","2"],["3","3"],["5","5"]],0],
+ ["Lionel Messi is famous in which sport?","لیونل میسی کس کھیل میں مشہور ہے؟",[["Football","فٹبال"],["Cricket","کرکٹ"],["Tennis","ٹینس"],["Hockey","ہاکی"]],0],
+ ["Which Pakistani cricketer is known as Boom Boom?","بوم بوم کے نام سے کون سا پاکستانی کرکٹر مشہور ہے؟",[["Shahid Afridi","شاہد آفریدی"],["Babar Azam","بابر اعظم"],["Wasim Akram","وسیم اکرم"],["Misbah-ul-Haq","مصباح الحق"]],0],
+ ["Babar Azam plays which sport?","بابر اعظم کون سا کھیل کھیلتے ہیں؟",[["Cricket","کرکٹ"],["Hockey","ہاکی"],["Football","فٹبال"],["Squash","اسکواش"]],0],
+ ["How many stumps are there in cricket?","کرکٹ میں کتنی وکٹیں (اسٹمپس) ہوتی ہیں؟",[["3","3"],["2","2"],["4","4"],["5","5"]],0],
+ ["How many rings are there in the Olympic symbol?","اولمپک کے نشان میں کتنے دائرے ہوتے ہیں؟",[["5","5"],["4","4"],["6","6"],["7","7"]],0],
+ ["Which game is played on a board with 64 squares?","64 خانوں والے بورڈ پر کون سا کھیل کھیلا جاتا ہے؟",[["Chess","شطرنج"],["Ludo","لوڈو"],["Carrom","کیرم"],["Snooker","اسنوکر"]],0],
+ ["What does PC stand for?","PC کا کیا مطلب ہے؟",[["Personal Computer","پرسنل کمپیوٹر"],["Public Card","پبلک کارڈ"],["Power Cable","پاور کیبل"],["Print Copy","پرنٹ کاپی"]],0],
+ ["Which company makes the iPhone?","آئی فون کون سی کمپنی بناتی ہے؟",[["Apple","ایپل"],["Samsung","سام سنگ"],["Google","گوگل"],["Nokia","نوکیا"]],0],
+ ["Which of these is a search engine?","ان میں سے کون سا سرچ انجن ہے؟",[["Google","گوگل"],["WhatsApp","واٹس ایپ"],["Excel","ایکسل"],["Word","ورڈ"]],0],
+ ["Which device do we use to type on a computer?","کمپیوٹر پر ٹائپ کرنے کے لیے ہم کیا استعمال کرتے ہیں؟",[["Keyboard","کی بورڈ"],["Mouse","ماؤس"],["Monitor","مانیٹر"],["Speaker","اسپیکر"]],0],
+ ["Which video website is owned by Google?","گوگل کی ملکیت والی ویڈیو ویب سائٹ کون سی ہے؟",[["YouTube","یوٹیوب"],["Facebook","فیس بک"],["TikTok","ٹک ٹاک"],["Netflix","نیٹ فلکس"]],0],
+ ["What does WWW stand for?","WWW کا کیا مطلب ہے؟",[["World Wide Web","ورلڈ وائیڈ ویب"],["World Wide Wire","ورلڈ وائیڈ وائر"],["Web World Wide","ویب ورلڈ وائیڈ"],["Wide World Web","وائیڈ ورلڈ ویب"]],0],
+ ["Who invented the telephone?","ٹیلیفون کس نے ایجاد کیا؟",[["Alexander Graham Bell","الیگزینڈر گراہم بیل"],["Thomas Edison","تھامس ایڈیسن"],["Isaac Newton","آئزک نیوٹن"],["Nikola Tesla","نکولا ٹیسلا"]],0],
+ ["Which of these is a fruit?","ان میں سے کون سا پھل ہے؟",[["Apple","سیب"],["Potato","آلو"],["Onion","پیاز"],["Carrot","گاجر"]],0],
+ ["Which of these is a vegetable?","ان میں سے کون سی سبزی ہے؟",[["Potato","آلو"],["Mango","آم"],["Banana","کیلا"],["Grapes","انگور"]],0],
+ ["Which colour on a traffic light means stop?","ٹریفک سگنل پر کون سا رنگ رکنے کا اشارہ ہے؟",[["Red","سرخ"],["Green","سبز"],["Yellow","پیلا"],["Blue","نیلا"]],0],
+ ["In which direction does the Sun rise?","سورج کس سمت سے طلوع ہوتا ہے؟",[["East","مشرق"],["West","مغرب"],["North","شمال"],["South","جنوب"]],0],
+ ["Which season is the hottest?","سب سے گرم موسم کون سا ہوتا ہے؟",[["Summer","گرمی"],["Winter","سردی"],["Spring","بہار"],["Autumn","خزاں"]],0],
+ ["Which season is the coldest?","سب سے ٹھنڈا موسم کون سا ہوتا ہے؟",[["Winter","سردی"],["Summer","گرمی"],["Spring","بہار"],["Autumn","خزاں"]],0],
+ ["Which fruit is yellow and curved?","کون سا پھل پیلا اور خمدار ہوتا ہے؟",[["Banana","کیلا"],["Apple","سیب"],["Orange","مالٹا"],["Grapes","انگور"]],0],
+ ["What is the currency of the USA?","امریکا کی کرنسی کیا ہے؟",[["Dollar","ڈالر"],["Rupee","روپیہ"],["Pound","پاؤنڈ"],["Euro","یورو"]],0],
+ ["Which tool do we use to cut paper?","کاغذ کاٹنے کے لیے ہم کون سا آلہ استعمال کرتے ہیں؟",[["Scissors","قینچی"],["Hammer","ہتھوڑا"],["Spoon","چمچ"],["Brush","برش"]],0],
+ ["Which animal is known as man's best friend?","انسان کا بہترین دوست کون سا جانور سمجھا جاتا ہے؟",[["Dog","کتا"],["Cat","بلی"],["Horse","گھوڑا"],["Cow","گائے"]],0],
+ ["What do bees collect from flowers?","شہد کی مکھیاں پھولوں سے کیا جمع کرتی ہیں؟",[["Nectar","رس"],["Water","پانی"],["Sand","ریت"],["Leaves","پتے"]],0],
+ ["Which instrument shows the time?","وقت دکھانے والا آلہ کون سا ہے؟",[["Clock","گھڑی"],["Compass","قطب نما"],["Thermometer","تھرمامیٹر"],["Telescope","دوربین"]],0],
+ ["Which instrument measures temperature?","درجۂ حرارت ناپنے کا آلہ کون سا ہے؟",[["Thermometer","تھرمامیٹر"],["Clock","گھڑی"],["Compass","قطب نما"],["Ruler","فٹا"]],0],
+ ["Which direction does a compass needle point to?","قطب نما کی سوئی کس طرف اشارہ کرتی ہے؟",[["North","شمال"],["East","مشرق"],["West","مغرب"],["South","جنوب"]],0]
+];
+var ROUND = 10, SECONDS = 15;
+
+var T = {
+ en:{brand:"Azn Tariq Gondal", title:"Test your knowledge", intro:"Ten questions about Pakistan and the world. Answer fast for extra points.",
+  r1:"questions", r2:"seconds each", r3:"max points", start:"Start quiz", best:"Best score", q:"Question", score:"Score", streak:"Streak",
+  right:"Correct!", wrong:"Wrong. The right answer is highlighted.", late:"Time is up.", next:"Next question", finish:"See result",
+  done:"Quiz complete", correct:"correct answers", pts:"points", again:"Play again", newBest:"New best score!",
+  g1:"Excellent! You know your Pakistan.", g2:"Very good. Keep going.", g3:"Good try. Play again to improve.", g4:"Keep practising. You will get better."},
+ ur:{brand:"Azn Tariq Gondal", title:"اپنی معلومات آزمائیں", intro:"پاکستان اور دنیا کے بارے میں دس سوالات۔ جلدی جواب دیں تو زیادہ پوائنٹس ملیں گے۔",
+  r1:"سوالات", r2:"سیکنڈ فی سوال", r3:"زیادہ سے زیادہ پوائنٹس", start:"کوئز شروع کریں", best:"بہترین سکور", q:"سوال", score:"سکور", streak:"مسلسل درست",
+  right:"درست!", wrong:"غلط۔ صحیح جواب نمایاں ہے۔", late:"وقت ختم ہو گیا۔", next:"اگلا سوال", finish:"نتیجہ دیکھیں",
+  done:"کوئز مکمل", correct:"درست جوابات", pts:"پوائنٹس", again:"دوبارہ کھیلیں", newBest:"نیا بہترین سکور!",
+  g1:"شاندار! آپ پاکستان کے بارے میں خوب جانتے ہیں۔", g2:"بہت اچھے۔ جاری رکھیں۔", g3:"اچھی کوشش۔ دوبارہ کھیل کر بہتر کریں۔", g4:"مزید مشق کریں، آپ بہتر ہوں گے۔"}
+};
+var lang = "ur", deck = [], i = 0, score = 0, right = 0, streak = 0, left = SECONDS, timer = null, locked = false, view = "start";
+var card = document.getElementById("card"), app = document.getElementById("app");
+
+function store(k, v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+function t(k){ return T[lang][k]; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function n(x){ return lang==="ur" ? String(x).replace(/\d/g,function(d){return "۰۱۲۳۴۵۶۷۸۹"[d];}) : String(x); }
+function bestScore(){ return parseInt(store("pk-quiz-best") || "0", 10) || 0; }
+function shuffle(a){ a = a.slice(); for(var j=a.length-1;j>0;j--){ var k=Math.floor(Math.random()*(j+1)); var x=a[j]; a[j]=a[k]; a[k]=x; } return a; }
+
+function setLang(l){
+  lang = l; app.setAttribute("dir", l==="ur" ? "rtl" : "ltr"); document.documentElement.lang = l;
+  document.getElementById("bUr").setAttribute("aria-pressed", l==="ur");
+  document.getElementById("bEn").setAttribute("aria-pressed", l==="en");
+  document.getElementById("brand").textContent = t("brand");
+  if(view==="start") showStart(); else if(view==="play") showQuestion(true); else showResult(true);
+}
+document.getElementById("bUr").onclick = function(){ setLang("ur"); };
+document.getElementById("bEn").onclick = function(){ setLang("en"); };
+
+function showStart(){
+  view = "start"; stopTimer(); card.className = "card";
+  card.innerHTML = '<h1>'+t("title")+'</h1><p>'+t("intro")+'</p>'+
+   '<div class="rules"><div class="rule"><b>'+n(ROUND)+'</b><span>'+t("r1")+'</span></div>'+
+   '<div class="rule"><b>'+n(SECONDS)+'</b><span>'+t("r2")+'</span></div>'+
+   '<div class="rule"><b>'+n(ROUND*(10+SECONDS))+'</b><span>'+t("r3")+'</span></div></div>'+
+   '<button class="btn" id="go" type="button">'+t("start")+'</button>'+
+   '<div class="best">'+t("best")+': '+n(bestScore())+'</div>';
+  document.getElementById("go").onclick = startGame;
+}
+function startGame(){ deck = shuffle(Q).slice(0, ROUND); i = 0; score = 0; right = 0; streak = 0; view = "play"; showQuestion(false); }
+
+function showQuestion(keep){
+  var item = deck[i]; if(!item._o || !keep){ item._o = shuffle([0,1,2,3]); }
+  var L = lang==="ur" ? 1 : 0, correct = item[3];
+  var html = '<div class="stats"><span>'+t("q")+' <b>'+n(i+1)+'/'+n(ROUND)+'</b></span><span>'+t("streak")+' <b>'+n(streak)+'</b></span><span>'+t("score")+' <b>'+n(score)+'</b></span></div>'+
+   '<div class="bar" aria-hidden="true"><i id="tb"></i></div><div class="q">'+esc(item[L])+'</div><div class="opts">';
+  item._o.forEach(function(idx, pos){
+    html += '<button class="opt" type="button" data-i="'+idx+'"><span class="k">'+n(pos+1)+'</span><span>'+esc(item[2][idx][L])+'</span></button>';
+  });
+  html += '</div><div class="msg" id="msg"></div><div id="nx"></div>';
+  card.innerHTML = html;
+  var btns = card.querySelectorAll(".opt");
+  btns.forEach(function(b){ b.onclick = function(){ answer(parseInt(b.getAttribute("data-i"),10)); }; });
+  if(item._done !== undefined && keep){ reveal(item._done, true); return; }
+  if(!keep){ left = SECONDS; locked = false; item._done = undefined; }
+  tick(true); stopTimer(); timer = setInterval(tick, 1000);
+}
+function tick(init){
+  if(init!==true){ left--; }
+  var tb = document.getElementById("tb"); if(!tb) return;
+  tb.style.width = Math.max(0,left/SECONDS*100)+"%"; tb.className = left<=5 ? "low" : "";
+  if(left<=0 && !locked){ answer(-1); }
+}
+function stopTimer(){ if(timer){ clearInterval(timer); timer = null; } }
+
+function answer(choice){
+  if(locked) return; locked = true; stopTimer();
+  var item = deck[i], ok = choice === item[3];
+  item._done = choice;
+  if(ok){ score += 10 + Math.max(0,left); right++; streak++; } else { streak = 0; }
+  reveal(choice, false);
+}
+function reveal(choice, restore){
+  var item = deck[i], ok = choice === item[3], msg = document.getElementById("msg");
+  card.querySelectorAll(".opt").forEach(function(b){
+    var idx = parseInt(b.getAttribute("data-i"),10); b.disabled = true;
+    if(idx===item[3]) b.classList.add("good"); else if(idx===choice) b.classList.add("bad");
+  });
+  msg.className = "msg "+(ok?"good":"bad"); msg.textContent = ok ? t("right") : (choice===-1 ? t("late") : t("wrong"));
+  var last = i === ROUND-1;
+  document.getElementById("nx").innerHTML = '<button class="btn" id="nb" type="button" style="width:100%">'+(last?t("finish"):t("next"))+'</button>';
+  var nb = document.getElementById("nb"); nb.focus({preventScroll:true});
+  nb.onclick = function(){ if(last){ showResult(false); } else { i++; locked = false; showQuestion(false); } };
+}
+
+function showResult(keep){
+  view = "result"; stopTimer();
+  var prev = bestScore(), isBest = score > prev;
+  if(isBest && !keep){ store("pk-quiz-best", String(score)); }
+  var g = right>=9 ? "g1" : right>=7 ? "g2" : right>=5 ? "g3" : "g4";
+  card.className = "card center";
+  card.innerHTML = '<h2>'+t("done")+'</h2><div class="big">'+n(score)+'</div><p>'+t("pts")+'</p>'+
+   '<div><b>'+n(right)+' / '+n(ROUND)+'</b> '+t("correct")+'</div>'+
+   (isBest ? '<div class="msg good">'+t("newBest")+'</div>' : '<div class="best">'+t("best")+': '+n(Math.max(prev,score))+'</div>')+
+   '<p>'+t(g)+'</p><div class="row" style="width:100%"><button class="btn" id="again" type="button">'+t("again")+'</button></div>';
+  document.getElementById("again").onclick = function(){ card.className = "card"; startGame(); };
+}
+document.addEventListener("keydown", function(e){
+  if(view!=="play") return;
+  var k = parseInt(e.key,10);
+  if(k>=1 && k<=4 && !locked){ var b = card.querySelectorAll(".opt")[k-1]; if(b) b.click(); }
+  else if((e.key==="Enter") && locked){ var nb = document.getElementById("nb"); if(nb) nb.click(); }
+});
+setLang("ur");
+if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
+</script>
+
+</body>
+</html>
